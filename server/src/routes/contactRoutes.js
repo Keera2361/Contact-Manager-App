@@ -11,15 +11,16 @@ import {
 import authentication from '../middleware/authMiddleware.js';
 import { contactValidation, updateContactValidation } from '../utility/validators.js';
 import validate from '../middleware/validation.js';
+import upload from '../middleware/upload.js';
 
 router.get('/search', authentication, searchContacts);
 router.route('/')
   .get(authentication, getContacts)
-  .post(authentication, contactValidation, validate, createContact);
+  .post(authentication, upload.single('profileImage'), contactValidation, validate, createContact);
 
 router.route('/:id')
   .get(authentication, getContactById)
-  .put(authentication, updateContactValidation, validate, updateContact)
+  .put(authentication, upload.single('profileImage'), updateContactValidation, validate, updateContact)
   .delete(authentication, deleteContact);
 
 export default router;

@@ -22,6 +22,8 @@ const contactValidation = [
     .normalizeEmail()
     .withMessage('Valid email is required'),
   body('phone').optional().trim(),
+  body('profileImage').optional({ checkFalsy: true }).isURL().withMessage('Profile image must be a valid URL'),
+  body('address').optional().trim(),
   body('notes').optional().trim(),
   body('tags').optional().isArray().withMessage('Tags must be an array'),
 ];
@@ -44,6 +46,15 @@ const updateContactValidation = [
     .optional()
     .trim()
     .isLength({ min: 10 }).withMessage('Phone number must be at least 10 digits'),
+
+  body('profileImage')
+    .optional({ checkFalsy: true })
+    .isURL().withMessage('Profile image must be a valid URL'),
+
+  body('address')
+    .optional()
+    .isString()
+    .trim(),
   
   body('notes')
     .optional()
@@ -65,7 +76,7 @@ const updateContactValidation = [
   
   // Custom validator: At least one field must be provided
   body().custom((value, { req }) => {
-    const updateFields = ['name', 'email', 'phone', 'notes', 'tags'];
+    const updateFields = ['name', 'email', 'phone', 'profileImage', 'address', 'notes', 'tags'];
     const hasAnyField = updateFields.some(field => field in req.body);
     
     if (!hasAnyField) {

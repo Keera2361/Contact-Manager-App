@@ -42,13 +42,18 @@ const getContactById = async (req, res) => {
 // @access  Private
 const createContact = async (req, res) => {
   try {
-    const { name, email, phone, notes, tags } = req.body;
+    const { name, email, phone, address, notes, tags } = req.body;
+    const profileImage = req.file
+      ? `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`
+      : req.body.profileImage;
 
     const contact = await Contact.create({
       userId: req.user._id,
       name,
       email,
       phone,
+      profileImage,
+      address,
       notes,
       tags: tags || [],
     });
@@ -75,12 +80,17 @@ const updateContact = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to update this contact' });
     }
 
-    const { name, email, phone, notes, tags } = req.body;
+    const { name, email, phone, address, notes, tags } = req.body;
+    const profileImage = req.file
+      ? `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`
+      : req.body.profileImage;
 
     contact.name = name || contact.name;
     contact.email = email || contact.email;
     contact.phone = phone || contact.phone;
-    contact.notes = notes || contact.notes;
+    contact.profileImage = profileImage ?? contact.profileImage;
+    contact.address = address ?? contact.address;
+    contact.notes = notes ?? contact.notes;
     contact.tags = tags !== undefined ? tags : contact.tags;
 
     const updatedContact = await contact.save();
